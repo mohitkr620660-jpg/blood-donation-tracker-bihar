@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Blood Donation Community Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+            margin: 0;
+        }
+
+        header {
+            background: #c0392b;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            width: 60%;
+            margin: 25px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            padding: 8px;
+            margin: 8px;
+            width: 80%;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🩸 Blood Donation Community Tracker</h1>
+    <p>Donate Blood, Save Lives ❤️</p>
+</header>
+
+<!-- Register Donor -->
+<div class="container">
+    <h2>Register Donor</h2>
+    <input type="text" id="name" placeholder="Enter Name" required><br>
+    <input type="number" id="age" placeholder="Enter Age" required><br>
+    <select id="bloodgroup">
+        <option value="">Select Blood Group</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>O+</option>
+        <option>O-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+    </select><br>
+    <input type="text" id="city" placeholder="Enter City"><br>
+    <input type="text" id="mobile" placeholder="Enter Mobile Number"><br>
+    <button onclick="addDonor()">Register</button>
+</div>
+
+<!-- Total Donors -->
+<div class="container">
+    <h2>Total Donors: <span id="total">0</span></h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Mobile</th>
+            </tr>
+        </thead>
+        <tbody id="donorList"></tbody>
+    </table>
+</div>
+
+<!-- Blood Group Stats -->
+<div class="container">
+    <h2>Blood Group Stats</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Blood Group</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody id="stats"></tbody>
+    </table>
+</div>
+
+<!-- Search Donor -->
+<div class="container">
+    <h2>Search Donor by Blood Group</h2>
+    <select id="searchBlood">
+        <option value="">Select Blood Group</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>O+</option>
+        <option>O-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+    </select>
+    <button onclick="searchDonor()">Search</button>
+
+    <h3>Search Results:</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Mobile</th>
+            </tr>
+        </thead>
+        <tbody id="searchResults"></tbody>
+    </table>
+</div>
+
+<script>
+    let donors = [];
+    let stats = { "A+":0, "A-":0, "B+":0, "B-":0, "O+":0, "O-":0, "AB+":0, "AB-":0 };
+
+    function addDonor() {
+        let name = document.getElementById("name").value.trim();
+        let age = document.getElementById("age").value.trim();
+        let blood = document.getElementById("bloodgroup").value;
+        let city = document.getElementById("city").value.trim();
+        let mobile = document.getElementById("mobile").value.trim();
+
+        if(name === "" || age === "" || blood === "") {
+            alert("Please fill all required fields (Name, Age, Blood Group)");
+            return;
+        }
+
+        donors.push({name, age, blood, city, mobile});
+        stats[blood]++;
+
+        document.getElementById("total").innerText = donors.length;
+        updateDonorList();
+        updateStats();
+
+        // Clear inputs
+        document.getElementById("name").value = "";
+        document.getElementById("age").value = "";
+        document.getElementById("bloodgroup").value = "";
+        document.getElementById("city").value = "";
+        document.getElementById("mobile").value = "";
+    }
+
+    function updateDonorList() {
+        let table = document.getElementById("donorList");
+        table.innerHTML = "";
+        donors.forEach(donor => {
+            table.innerHTML += `<tr>
+                <td>${donor.name}</td>
+                <td>${donor.age}</td>
+                <td>${donor.blood}</td>
+                <td>${donor.city}</td>
+                <td>${donor.mobile}</td>
+            </tr>`;
+        });
+    }
+
+    function updateStats() {
+        let table = document.getElementById("stats");
+        table.innerHTML = "";
+        for(let group in stats) {
+            table.innerHTML += `<tr>
+                <td>${group}</td>
+                <td>${stats[group]}</td>
+            </tr>`;
+        }
+    }
+
+    function searchDonor() {
+        let blood = document.getElementById("searchBlood").value;
+        let table = document.getElementById("searchResults");
+        table.innerHTML = "";
+
+        if (blood === "") {
+            alert("Please select a blood group to search!");
+            return;
+        }
+
+        let found = donors.filter(d => d.blood === blood);
+
+        if (found.length === 0) {
+            table.innerHTML = `<tr><td colspan="5">No donors found for ${blood}</td></tr>`;
+        } else {
+            found.forEach(donor => {
+                table.innerHTML += `<tr>
+                    <td>${donor.name}</td>
+                    <td>${donor.age}</td>
+                    <td>${donor.blood}</td>
+                    <td>${donor.city}</td>
+                    <td>${donor.mobile}</td>
+                </tr>`;
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
